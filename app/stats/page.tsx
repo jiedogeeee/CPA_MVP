@@ -20,11 +20,20 @@ interface PracticeStats {
 interface KnowledgePointStats {
   knowledge_point_id: string
   title: string
+  subject: string
   total_questions: number
   correct_answers: number
   accuracy: number
   total_time: number
   last_practiced: string
+}
+
+interface SubjectStats {
+  subject: string
+  total_questions: number
+  correct_answers: number
+  accuracy: number
+  total_time: number
 }
 
 export default function StatsPage() {
@@ -39,6 +48,7 @@ export default function StatsPage() {
   })
   
   const [knowledgePointStats, setKnowledgePointStats] = useState<KnowledgePointStats[]>([])
+  const [subjectStats, setSubjectStats] = useState<SubjectStats[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
   const navItems = [
@@ -88,7 +98,8 @@ export default function StatsPage() {
       const mockKnowledgePointStats: KnowledgePointStats[] = [
         {
           knowledge_point_id: '1',
-          title: '一元二次方程',
+          title: '固定资产折旧方法',
+          subject: '会计',
           total_questions: 25,
           correct_answers: 22,
           accuracy: 88,
@@ -97,7 +108,8 @@ export default function StatsPage() {
         },
         {
           knowledge_point_id: '2',
-          title: '二次函数图像',
+          title: '增值税计算与申报',
+          subject: '税法',
           total_questions: 18,
           correct_answers: 15,
           accuracy: 83,
@@ -106,17 +118,94 @@ export default function StatsPage() {
         },
         {
           knowledge_point_id: '3',
-          title: '三角函数',
+          title: '审计风险评估程序',
+          subject: '审计',
           total_questions: 32,
           correct_answers: 26,
           accuracy: 81,
           total_time: 102,
           last_practiced: '2024-01-12T09:45:00Z'
+        },
+        {
+          knowledge_point_id: '4',
+          title: '企业合并会计处理',
+          subject: '会计',
+          total_questions: 28,
+          correct_answers: 20,
+          accuracy: 71,
+          total_time: 89,
+          last_practiced: '2024-01-16T14:15:00Z'
+        },
+        {
+          knowledge_point_id: '5',
+          title: '公司法治理结构',
+          subject: '经济法',
+          total_questions: 22,
+          correct_answers: 19,
+          accuracy: 86,
+          total_time: 67,
+          last_practiced: '2024-01-13T11:20:00Z'
+        },
+        {
+          knowledge_point_id: '6',
+          title: '财务杠杆与资本结构',
+          subject: '财管',
+          total_questions: 30,
+          correct_answers: 24,
+          accuracy: 80,
+          total_time: 95,
+          last_practiced: '2024-01-11T16:45:00Z'
+        }
+      ]
+
+      const mockSubjectStats: SubjectStats[] = [
+        {
+          subject: '会计',
+          total_questions: 45,
+          correct_answers: 38,
+          accuracy: 84,
+          total_time: 156
+        },
+        {
+          subject: '审计',
+          total_questions: 32,
+          correct_answers: 26,
+          accuracy: 81,
+          total_time: 102
+        },
+        {
+          subject: '税法',
+          total_questions: 28,
+          correct_answers: 22,
+          accuracy: 79,
+          total_time: 89
+        },
+        {
+          subject: '经济法',
+          total_questions: 25,
+          correct_answers: 21,
+          accuracy: 84,
+          total_time: 78
+        },
+        {
+          subject: '财管',
+          total_questions: 38,
+          correct_answers: 30,
+          accuracy: 79,
+          total_time: 124
+        },
+        {
+          subject: '战略',
+          total_questions: 22,
+          correct_answers: 18,
+          accuracy: 82,
+          total_time: 67
         }
       ]
 
       setPracticeStats(mockPracticeStats)
       setKnowledgePointStats(mockKnowledgePointStats)
+      setSubjectStats(mockSubjectStats)
     } catch (error) {
       console.error('加载统计数据失败:', error)
     } finally {
@@ -188,6 +277,57 @@ export default function StatsPage() {
           </div>
         </MobileCard>
 
+        {/* 科目统计 */}
+        <MobileCard>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold">各科目掌握情况</h2>
+            <span className="text-sm text-gray-500">
+              共 {subjectStats.length} 个科目
+            </span>
+          </div>
+          
+          <div className="space-y-3">
+            {subjectStats.map((subject) => (
+              <div key={subject.subject} className="border border-gray-200 rounded-lg p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-medium text-gray-900">{subject.subject}</h3>
+                  <span className={`px-2 py-1 text-xs rounded-full ${
+                    subject.accuracy >= 85 ? 'bg-green-100 text-green-800' :
+                    subject.accuracy >= 75 ? 'bg-yellow-100 text-yellow-800' :
+                    'bg-red-100 text-red-800'
+                  }`}>
+                    {subject.accuracy}%
+                  </span>
+                </div>
+                
+                <div className="space-y-2">
+                  {/* 进度条 */}
+                  <MobileProgress 
+                    value={subject.accuracy} 
+                    variant={subject.accuracy >= 85 ? 'success' : subject.accuracy >= 75 ? 'warning' : 'error'}
+                    size="sm"
+                  />
+                  
+                  <div className="grid grid-cols-3 gap-4 text-xs text-gray-500">
+                    <div>
+                      <div className="font-medium text-gray-900">{subject.total_questions}</div>
+                      <div>总题数</div>
+                    </div>
+                    <div>
+                      <div className="font-medium text-gray-900">{subject.correct_answers}</div>
+                      <div>正确数</div>
+                    </div>
+                    <div>
+                      <div className="font-medium text-gray-900">{formatTime(subject.total_time)}</div>
+                      <div>学习时间</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </MobileCard>
+
         {/* 知识点统计 */}
         <MobileCard>
           <div className="flex items-center justify-between mb-4">
@@ -201,7 +341,10 @@ export default function StatsPage() {
             {knowledgePointStats.map((kp) => (
               <div key={kp.knowledge_point_id} className="border border-gray-200 rounded-lg p-4">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-medium text-gray-900">{kp.title}</h3>
+                  <div>
+                    <h3 className="font-medium text-gray-900">{kp.title}</h3>
+                    <span className="text-xs text-gray-500">{kp.subject}</span>
+                  </div>
                   <span className={`px-2 py-1 text-xs rounded-full ${
                     kp.accuracy >= 90 ? 'bg-green-100 text-green-800' :
                     kp.accuracy >= 70 ? 'bg-yellow-100 text-yellow-800' :

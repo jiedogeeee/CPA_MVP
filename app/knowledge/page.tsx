@@ -123,13 +123,13 @@ export default function KnowledgePage() {
   const getFilteredData = () => {
     let filteredConcepts = concepts
     let filteredFormulas = formulas
-    let filteredRules = legalRules
+    let filteredLegalRules = legalRules
 
     // 按科目过滤
     if (selectedSubject !== 'all') {
       filteredConcepts = filteredConcepts.filter(c => c.subject === selectedSubject)
       filteredFormulas = filteredFormulas.filter(f => f.subject === selectedSubject)
-      filteredRules = filteredRules.filter(r => r.subject === selectedSubject)
+      filteredLegalRules = filteredLegalRules.filter(r => r.subject === selectedSubject)
     }
 
     // 按搜索词过滤
@@ -145,7 +145,7 @@ export default function KnowledgePage() {
         f.formula.toLowerCase().includes(lowerSearch) ||
         f.description.toLowerCase().includes(lowerSearch)
       )
-      filteredRules = filteredRules.filter(r =>
+      filteredLegalRules = filteredLegalRules.filter(r =>
         r.title.toLowerCase().includes(lowerSearch) ||
         r.content.toLowerCase().includes(lowerSearch) ||
         r.applicableScenarios.some(s => s.toLowerCase().includes(lowerSearch))
@@ -156,10 +156,10 @@ export default function KnowledgePage() {
     if (showBookmarkOnly) {
       filteredConcepts = filteredConcepts.filter(c => bookmarks.includes(`concept-${c.id}`))
       filteredFormulas = filteredFormulas.filter(f => bookmarks.includes(`formula-${f.id}`))
-      filteredRules = filteredRules.filter(r => bookmarks.includes(`rule-${r.id}`))
+      filteredLegalRules = filteredLegalRules.filter(r => bookmarks.includes(`rule-${r.id}`))
     }
 
-    return { filteredConcepts, filteredFormulas, filteredRules }
+    return { filteredConcepts, filteredFormulas, filteredLegalRules }
   }
 
   const getSubjectName = (subject: Subject) => {
@@ -211,7 +211,7 @@ export default function KnowledgePage() {
     { id: 'rules', label: '法条', count: legalRules.length }
   ]
 
-  const { filteredConcepts, filteredFormulas, filteredRules } = getFilteredData()
+  const { filteredConcepts, filteredFormulas, filteredLegalRules } = getFilteredData()
 
   if (loading) {
     return (
@@ -277,7 +277,7 @@ export default function KnowledgePage() {
         <MobileTabs
           tabs={tabs}
           activeTab={contentType}
-          onChange={(tabId) => setContentType(tabId as ContentType)}
+          onTabChange={(tabId) => setContentType(tabId as ContentType)}
         />
 
         {/* 概念知识点 */}
@@ -533,7 +533,7 @@ export default function KnowledgePage() {
         )}
 
         {/* 空状态 */}
-        {filteredConcepts.length === 0 && filteredFormulas.length === 0 && filteredRules.length === 0 && (
+        {filteredConcepts.length === 0 && filteredFormulas.length === 0 && filteredLegalRules.length === 0 && (
           <MobileCard>
             <div className="text-center py-8">
               <BookOpen className="w-16 h-16 text-gray-300 mx-auto mb-4" />

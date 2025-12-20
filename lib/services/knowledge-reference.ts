@@ -554,6 +554,125 @@ export class KnowledgeReferenceService {
   importData(references: KnowledgeReference[]): void {
     references.forEach(ref => this.references.set(ref.id, ref))
   }
+
+  // 获取所有概念知识点
+  getAllConcepts(): KnowledgePoint[] {
+    const conceptReferences = this.getReferences({ type: 'concept' })
+    // 将 KnowledgeReference 转换为 KnowledgePoint
+    return conceptReferences.map(ref => ({
+      id: ref.knowledgePointId,
+      name: ref.title,
+      title: ref.title,
+      content: ref.content,
+      subject: ref.subject,
+      chapterId: ref.chapterId,
+      difficulty: ref.importance === 'high' ? 'basic' : 
+                 ref.importance === 'medium' ? 'intermediate' : 'advanced',
+      importance: ref.importance,
+      keywords: ref.tags,
+      relatedConcepts: this.getRelatedReferences(ref.id, 3).map(r => r.title),
+      prerequisites: [],
+      learningObjectives: [],
+      examples: [],
+      relatedTopics: ref.tags,
+      keyPoints: ref.tags.slice(0, 3),
+      description: ref.content
+    }))
+  }
+
+  // 获取所有公式
+  getAllFormulas(): Array<{
+    id: string
+    name: string
+    formula: string
+    description: string
+    subject: Subject
+    chapterId?: string
+    variables?: Array<{ symbol: string; meaning: string }>
+    example?: string
+  }> {
+    const formulaReferences = this.getReferences({ type: 'formula' })
+    return formulaReferences.map(ref => ({
+      id: ref.id,
+      name: ref.title,
+      formula: this.extractFormulaFromContent(ref.content),
+      description: ref.content,
+      subject: ref.subject,
+      chapterId: ref.chapterId,
+      example: this.extractExampleFromContent(ref.content)
+    }))
+  }
+
+  // 获取所有法律规则
+  getAllLegalRules(): Array<{
+    id: string
+    title: string
+    content: string
+    subject: Subject
+    chapterId?: string
+    articleNumber?: string
+    applicableScenarios: string[]
+    keyPoints: string[]
+    relatedArticles: string[]
+  }> {
+    const ruleReferences = this.getReferences({ type: 'procedure' })
+    return ruleReferences.map(ref => ({
+      id: ref.id,
+      title: ref.title,
+      content: ref.content,
+      subject: ref.subject,
+      chapterId: ref.chapterId,
+      articleNumber: this.extractArticleNumber(ref.content),
+      applicableScenarios: this.extractScenariosFromContent(ref.content),
+      keyPoints: ref.tags,
+      relatedArticles: []
+    }))
+  }
+
+  // 从内容中提取公式
+  private extractFormulaFromContent(content: string): string {
+    const lines = content.split('\n')
+    for (const line of lines) {
+      if (line.includes('=') && !line.includes('**')) {
+        return line.trim()
+      }
+    }
+    return content.split('\n')[0] || ''
+  }
+
+  // 从内容中提取示例
+  private extractExampleFromContent(content: string): string | undefined {
+    const lines = content.split('\n')
+    let exampleFound = false
+    for (const line of lines) {
+      if (line.includes('示例') || line.includes('例题')) {
+        exampleFound = true
+        continue
+      }
+      if (exampleFound && line.trim()) {
+        return line.trim()
+      }
+    }
+    return undefined
+  }
+
+  // 从内容中提取条目编号
+  private extractArticleNumber(content: string): string {
+    const match = content.match(/第[一二三四五六七八九十百千万\d]+条/)
+    return match ? match[0] : ''
+  }
+
+  // 从内容中提取适用场景
+  private extractScenariosFromContent(content: string): string[] {
+    const scenarios: string[] = []
+    const lines = content.split('\n')
+    for (const line of lines) {
+      if (line.match(/^\d+\./) || line.includes('：') && !line.includes('**')) {
+        scenarios.push(line.replace(/^\d+\.\s*/, '').trim())
+      }
+    }
+    return scenarios.slice(0, 5)
+  }
 }
 
 // 单例实例

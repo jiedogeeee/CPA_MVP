@@ -79,8 +79,8 @@ export default function PracticePage() {
   ]
 
   useEffect(() => {
-    // 加载初始题目数据
-    loadQuestions()
+    // 初始化时不自动加载题目，等待用户选择
+    setLoading(false)
   }, [])
 
   const loadQuestions = async () => {
@@ -112,11 +112,10 @@ export default function PracticePage() {
     }
   }
 
-  // 当选择科目或难度变化时重新加载题目
+  // 当选择科目或难度变化时，如果已开始练习则重新加载题目
   useEffect(() => {
-    if (questions.length > 0) {
-      loadQuestions()
-    }
+    // 只有在已开始练习(questions有数据)且用户重新选择时才重新加载
+    // 默认情况下不自动加载，等待用户点击"开始练习"
   }, [selectedSubject, selectedDifficulty])
 
   const getSubjectName = (subject: Subject) => {

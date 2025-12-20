@@ -41,10 +41,19 @@ export interface KnowledgePoint {
   id: string
   chapterId: string
   name: string
+  title: string // 兼容性字段，与name相同
   description: string
+  content: string // 详细内容
+  subject: Subject // 所属科目
   keyPoints: string[]
   difficulty: Difficulty
   importance: 'high' | 'medium' | 'low'
+  keywords: string[] // 关键词标签
+  relatedConcepts: string[] // 相关概念
+  prerequisites: string[] // 前置知识点
+  learningObjectives: string[] // 学习目标
+  examples: string[] // 示例
+  relatedTopics: string[] // 相关主题
 }
 
 // 题目

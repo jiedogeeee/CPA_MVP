@@ -22,12 +22,14 @@ import {
   Loader2,
   BarChart3,
   User,
-  Home
+  Home,
+  Brain
 } from 'lucide-react'
 import { Subject, Question, MistakeRecord } from '@/lib/types/cpa'
 import { mistakeBookService } from '@/lib/services/mistake-book'
 import { questionBankService } from '@/lib/services/question-bank'
 import { BottomNavigation } from '@/components/layout/BottomNavigation'
+import { AIDiagnosisModal } from '@/components/ui/cpa/AIDiagnosisModal'
 import Link from 'next/link'
 
 export default function MistakesPage() {
@@ -40,6 +42,8 @@ export default function MistakesPage() {
   const [reviewMode, setReviewMode] = useState(false)
   const [currentReviewIndex, setCurrentReviewIndex] = useState(0)
   const [reviewQuestions, setReviewQuestions] = useState<Question[]>([])
+  const [isDiagnosisModalOpen, setIsDiagnosisModalOpen] = useState(false)
+  const [selectedMistakeForDiagnosis, setSelectedMistakeForDiagnosis] = useState<MistakeRecord | null>(null)
 
   const navItems = [
     {
@@ -146,6 +150,16 @@ export default function MistakesPage() {
     // Since deleteMistake doesn't exist in the service, we'll just mark as mastered
     mistakeBookService.markAsMastered(mistakeId)
     loadMistakes()
+  }
+
+  const startAIDiagnosis = (mistake: MistakeRecord) => {
+    setSelectedMistakeForDiagnosis(mistake)
+    setIsDiagnosisModalOpen(true)
+  }
+
+  const closeDiagnosisModal = () => {
+    setIsDiagnosisModalOpen(false)
+    setSelectedMistakeForDiagnosis(null)
   }
 
   const getSubjectName = (subject: Subject) => {
@@ -499,9 +513,17 @@ export default function MistakesPage() {
                     <div className="flex items-center space-x-2">
                       <MobileButton
                         variant="outline"
+                        onClick={() => startAIDiagnosis(mistake)}
+                        className="flex items-center"
+                      >
+                        <Brain className="w-4 h-4 mr-1" />
+                        AI诊断
+                      </MobileButton>
+                      <MobileButton
+                        variant="outline"
                         onClick={() => markAsMastered(mistake.id)}
                       >
-                        {mistake.mastered ? '已掌握' : '标记为掌握'}
+                        {mistake.mastered ? '已掌握' : '标记掌握'}
                       </MobileButton>
                       <MobileButton
                         variant="outline"
@@ -520,6 +542,22 @@ export default function MistakesPage() {
         {/* 页脚导航 */}
         <BottomNavigation items={navItems} />
       </div>
+
+      {/* AI诊断模态框 */}
+      {selectedMistakeForDiagnosis && (
+        <AIDiagnosisModal
+          isOpen={isDiagnosisModalOpen}
+          onClose={closeDiagnosisModal}
+          questionData={{
+            subject: getSubjectName(selectedMistakeForDiagnosis.subject),
+            questionContent: getQuestionForMistake(selectedMistakeForDiagnosis)?.content || '',
+            correctAnswer: String.fromCharCode(65 + (getQuestionForMistake(selectedMistakeForDiagnosis)?.correctAnswer || 0)),
+            userAnswer: selectedMistakeForDiagnosis.wrongAnswer,
+            userProcess: '', // 可以根据实际需求添加
+            historySummary: '' // 可以根据实际需求添加
+          }}
+        />
+      )}
     </MobileLayout>
   )
 }
